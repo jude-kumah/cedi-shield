@@ -21,8 +21,11 @@ async function getData() {
 bot.onText(/\/start/, (m) => 
     bot.sendMessage(m.chat.id,
         'Welcome to Cedi Shield.\n\n' +
-        '/score - safety score for USD, USDC and DAI\n' +
-        '/savings 500 USDT - what your stablecoins are worth in cedis'
+        '/score - safety score for USDT, USDC and DAI\n' +
+        '/savings 500 USDT - what your coins are worth in cedis\n' +
+        '/subscribe - get an alert if a coin gets risky\n' +
+        '/unsubscribe - stop alerts\n' +
+        '/simulate - see what a depeg alert looks like (test only)'
 ));
 
 bot.onText(/\/score/, async (m) => {
