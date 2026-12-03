@@ -61,17 +61,25 @@ bot.onText(/^\/savings(?:@\w+)?(?:\s+(.+))?$/i, async (m, match) => {
 });
 
 
-bot.onText(/^\/subscribe/, (m) => {
-  store.add(m.chat.id);
+bot.onText(/^\/subscribe/, async (m) => {
+  await store.add(m.chat.id);
   bot.sendMessage(m.chat.id, 'You are subscribed. I will message you if a stablecoin gets risky.');
 });
-bot.onText(/^\/unsubscribe/, (m) => {
-  store.remove(m.chat.id);
+bot.onText(/^\/unsubscribe/, async (m) => {
+  await store.remove(m.chat.id);
   bot.sendMessage(m.chat.id, 'Unsubscribed.');
 });
 bot.onText(/^\/simulate/, (m) => alerts.simulate(bot, m.chat.id));
 
-alerts.startPoller(bot);
+require('http').createServer((req, res) => res.end('Cedi Shield is running'))
+  .listen(process.env.PORT || 3000);
+
+store.init()
+  .then(async () => {
+    console.log('subscribers:', (await store.list()).length);
+    alerts.startPoller(bot);
+  })
+.catch((e) => console.error('DB error:',e.message));
 
 bot.setMyCommands([
   { command: 'score', description: 'Safety score for USDT, USDC, DAI' },

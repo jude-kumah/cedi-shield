@@ -4,7 +4,6 @@ const store = require('./store');
 
 const COINS = 'USDT,USDC,DAI';
 const icon = { OK: '🟢', WATCH: '🟡', WARNING: '🟠', DANGER: '🔴' };
-const last = {}; // last known level per coin
 
 function explain(s, q) {
   const bits = [];
@@ -29,7 +28,7 @@ function alertText(sym, s, q, prev) {
   );
 }
 
-async function check(bot) {
+/* async function check(bot) {
   const usd = await quotes(COINS, 'USD');
   for (const sym of Object.keys(usd)) {
     const q = usd[sym].quote.USD;
@@ -38,6 +37,21 @@ async function check(bot) {
     last[sym] = s.level;
     if (prev && prev !== s.level) {
       for (const id of store.list()) bot.sendMessage(id, alertText(sym, s, q, prev));
+    }
+  }
+} */
+
+async function check(bot) {
+  const usd = await quotes(COINS, 'USD');
+  for (const sym of Object.keys(usd)) {
+    const q = usd[sym].quote.USD;
+    const s = scoreCoin(q);
+    const prev = await store.getLevel(sym);
+    await store.setLevel(sym, s.level);
+    if (prev && prev !== s.level) {
+      for (const id of await store.list()) {
+        bot.sendMessage(id, alertText(sym, s, q, prev)).catch((e) => console.error(e.message));
+      }
     }
   }
 }
