@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedi Shield: is your stablecoin savings safe?</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#0f2152;--mute:#5b6787;--line:#dfe3ee;--blue:#3861fb;
+--OK:#0a8f4e;--WATCH:#9a7400;--WARNING:#c2620a;--DANGER:#cf1f2e}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1630;--card:#122147;--ink:#eef1fa;--mute:#9fb0d6;--line:#233463;
+--OK:#3ccf86;--WATCH:#f2c230;--WARNING:#f59a3d;--DANGER:#ff6573}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:40px 20px 56px}
+.stripe{display:flex;height:6px;border-radius:3px;overflow:hidden;width:96px;margin-bottom:20px}
+.stripe i{flex:1}.stripe i:nth-child(1){background:#ce1126}.stripe i:nth-child(2){background:#fcd116}.stripe i:nth-child(3){background:#006b3f}
+h1{font-size:2.4rem;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:1.25rem;margin:44px 0 6px}
+p{margin:0 0 12px;color:var(--mute);max-width:62ch}
+a{color:var(--blue)}
+.cta{display:inline-block;margin-top:6px;padding:10px 18px;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.sym{font-weight:700;color:var(--mute)}
+.score{font-size:2.6rem;font-weight:800;line-height:1.1}.score span{font-size:1rem;font-weight:500;color:var(--mute)}
+.lvl{font-weight:700;margin:2px 0 10px}.meta{color:var(--mute);font-size:.95rem}
+.OK{color:var(--OK)}.WATCH{color:var(--WATCH)}.WARNING{color:var(--WARNING)}.DANGER{color:var(--DANGER)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;overflow-x:auto}
+svg{width:100%;min-width:560px;height:auto;display:block}
+.thr{stroke:var(--line);stroke-dasharray:4 4}.ln{stroke:var(--blue);stroke-width:2.5}
+.lbl{fill:var(--mute);font-size:12px}.note{fill:var(--ink);font-size:13px;font-weight:600}
+circle.OK{fill:var(--OK)}circle.WATCH{fill:var(--WATCH)}circle.WARNING{fill:var(--WARNING)}circle.DANGER{fill:var(--DANGER)}
+small{color:var(--mute)}
+footer{margin-top:44px;color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="stripe"><i></i><i></i><i></i></div>
+  <h1>Cedi Shield</h1>
+  <p>Many people in Ghana save in USDT and USDC. Cedi Shield gives each stablecoin a safety score from live CoinMarketCap data, shows it in cedis, and sends a Telegram alert if a coin slips off its $1 peg.</p>
+  <a class="cta" href="https://t.me/CediShieldBot">Open the Telegram bot</a>
+
+  <h2>Right now</h2>
+  <small id="updated">Loading live scores…</small>
+  <div class="cards" id="cards"></div>
+
+  <h2>What the score did when USDC lost its peg</h2>
+  <p>Daily scores around the March 2023 depeg, calculated from CoinMarketCap historical data. The score stayed at 97–98, dipped the day before, and dropped to DANGER on the day USDC fell.</p>
+  <div class="chart" id="chart"></div>
+
+  <footer>Information only, not financial advice. Built for the Build with CMC API Hackathon.</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+fetch('/api/scores').then((r) => r.json()).then((d) => {
+  $('cards').innerHTML = d.coins.map((c) =>
+    `<div class="card"><div class="sym">${c.symbol}</div>
+     <div class="score">${c.score}<span>/100</span></div>
+     <div class="lvl ${c.level}">${c.level}</div>
+     <div class="meta">GH₵${c.priceGhs.toFixed(2)} each<br>${c.pegDevPct.toFixed(2)}% from $1</div></div>`).join('');
+  $('updated').textContent = 'Updated ' + new Date(d.updated).toLocaleTimeString();
+}).catch(() => { $('updated').textContent = 'Live scores are slow to load. Refresh in a minute.'; });
+
+fetch('/api/backtest').then((r) => r.json()).then((rows) => {
+  const W = 900, H = 320, L = 44, R = 16, T = 16, B = 36;
+  const x = (i) => L + i * (W - L - R) / (rows.length - 1);
+  const y = (v) => T + (100 - v) * (H - T - B) / 100;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Safety score of USDC each day in March 2023, falling to 10 on 11 March">`;
+  [0, 50, 100].forEach((v) => { s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="lbl">${v}</text>`; });
+  [[85, 'WATCH below 85'], [70, 'WARNING below 70'], [50, 'DANGER below 50']].forEach(([v, t]) => {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="thr"/>` +
+         `<text x="${W - R}" y="${y(v) - 4}" text-anchor="end" class="lbl">${t}</text>`;
+  });
+  s += `<polyline fill="none" class="ln" points="${rows.map((r, i) => x(i) + ',' + y(r.score)).join(' ')}"/>`;
+  rows.forEach((r, i) => { s += `<circle cx="${x(i)}" cy="${y(r.score)}" r="4.5" class="${r.level}"/>`; });
+  rows.forEach((r, i) => {
+    if (i % 5 === 0 || i === rows.length - 1)
+      s += `<text x="${x(i)}" y="${H - 12}" text-anchor="middle" class="lbl">${r.date.slice(5)}</text>`;
+  });
+  const m = rows.reduce((a, r) => (r.score < a.score ? r : a));
+  const mi = rows.indexOf(m);
+  s += `<text x="${x(mi) + 12}" y="${y(m.score) - 6}" class="note">${m.date.slice(5)}: USDC low $${m.low.toFixed(3)}, score ${m.score}</text></svg>`;
+  $('chart').innerHTML = s;
+}).catch(() => { $('chart').textContent = 'Chart unavailable right now.'; });
+</script>
+</body>
+</html>

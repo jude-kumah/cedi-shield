@@ -71,8 +71,38 @@ bot.onText(/^\/unsubscribe/, async (m) => {
 });
 bot.onText(/^\/simulate/, (m) => alerts.simulate(bot, m.chat.id));
 
-require('http').createServer((req, res) => res.end('Cedi Shield is running'))
-  .listen(process.env.PORT || 3000);
+const fs = require('fs');
+const path = require('path');
+const send = (res, code, type, body) => { 
+  res.writeHead(code, { 
+    'Content-Type': type 
+  }); 
+  res.end(body); 
+};
+
+require('http').createServer(async (req, res) => {
+  try {
+    if (req.url === '/api/scores') {
+      const { usd, ghs } = await getData();
+      const coins = Object.keys(usd).map((sym) => {
+        const s = scoreCoin(usd[sym].quote.USD);
+        return { symbol: sym, score: s.score, level: s.level, pegDevPct: s.pegDevPct,
+                 priceGhs: ghs[sym].quote.GHS.price };
+      });
+      return send(res, 200, 'application/json', JSON.stringify({ updated: new Date().toISOString(), coins }));
+    }
+    if (req.url === '/api/backtest')
+      return send(res, 200, 'application/json',
+        fs.readFileSync(path.join(__dirname, '..', 'docs', 'backtest-usdc-march-2023.json')));
+    if (req.url === '/' || req.url === '/index.html')
+      return send(res, 200, 'text/html; charset=utf-8',
+        fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html')));
+    send(res, 404, 'text/plain', 'Not found');
+  } catch (e) {
+    console.error(e.message);
+    send(res, 500, 'text/plain', 'Something went wrong');
+  }
+}).listen(process.env.PORT || 3000);
 
 store.init()
   .then(async () => {
