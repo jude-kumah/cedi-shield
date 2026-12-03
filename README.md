@@ -4,6 +4,7 @@ A Telegram bot that tells people who save in stablecoins (USDT, USDC, DAI) how s
 
 **Track:** Markets and Trading Tools
 **Live bot:** [t.me/CediShieldBot](https://t.me/CediShieldBot)
+**Live dashboard:** [cedi-shield.onrender.com](https://cedi-shield.onrender.com)
 **Demo video:** TODO link
 **Built with:** Node.js, PostgreSQL, CoinMarketCap API, Telegram Bot API, Render
 
@@ -44,6 +45,13 @@ DAI fell to 81/100, trading 0.16% below $1, with 24h volume up 378%.
 The full chat showing several real alerts together, including DAI and USDT each returning from WATCH to OK at 86/100. The bot tracks several coins at once and alerts when risk rises and when it passes.
 
 These were small moves (under 0.2% from $1), so the bot reported WATCH, not an emergency. The DANGER level is reserved for large depegs like the March 2023 case in the backtest below.
+
+## Live dashboard
+The deployed service also serves a small web page with live safety scores in cedis and a chart of the March 2023 backtest, for anyone who does not use Telegram: [cedi-shield.onrender.com](https://cedi-shield.onrender.com)
+
+![Live dashboard, top](docs/screenshots/live-dashboard-1.png)
+
+![Live dashboard, bottom](docs/screenshots/live-dashboard-2.png)
 
 ## CMC API endpoints used
 | Endpoint | Used for |
