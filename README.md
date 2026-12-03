@@ -18,7 +18,32 @@ Many people in Ghana keep savings in USDT or USDC because the cedi loses value. 
 
 The bot checks CoinMarketCap every 15 minutes and messages subscribers only when a coin's level changes, so nobody gets spammed.
 
+*Simulated alert (a test: real data with a fake price drop, labelled as a simulation in the bot):*
+
 ![Simulated alert](docs/screenshots/simulate-alert.png)
+
+## Real live alerts
+These are **not simulations**. They are real alerts sent by the deployed bot on Telegram on 3 December 2026, based on live CoinMarketCap data.
+
+**1. DAI moves to WATCH**
+
+![DAI moves to WATCH](docs/screenshots/real-alert-dai-1.png)
+
+DAI scored 83/100 and changed from OK to WATCH, trading 0.11% below $1 with 24h volume up 341%.
+
+**2. DAI slips a little further**
+
+![DAI slips further](docs/screenshots/real-alert-dai-2.png)
+
+DAI fell to 81/100, trading 0.16% below $1, with 24h volume up 378%.
+
+**3. Recoveries: DAI and USDT back to OK**
+
+![Real alerts in the Telegram chat](docs/screenshots/real-random-alert.png)
+
+The full chat showing several real alerts together, including DAI and USDT each returning from WATCH to OK at 86/100. The bot tracks several coins at once and alerts when risk rises and when it passes.
+
+These were small moves (under 0.2% from $1), so the bot reported WATCH, not an emergency. The DANGER level is reserved for large depegs like the March 2023 case in the backtest below.
 
 ## CMC API endpoints used
 | Endpoint | Used for |
