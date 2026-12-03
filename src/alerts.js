@@ -28,19 +28,6 @@ function alertText(sym, s, q, prev) {
   );
 }
 
-/* async function check(bot) {
-  const usd = await quotes(COINS, 'USD');
-  for (const sym of Object.keys(usd)) {
-    const q = usd[sym].quote.USD;
-    const s = scoreCoin(q);
-    const prev = last[sym];
-    last[sym] = s.level;
-    if (prev && prev !== s.level) {
-      for (const id of store.list()) bot.sendMessage(id, alertText(sym, s, q, prev));
-    }
-  }
-} */
-
 async function check(bot) {
   const usd = await quotes(COINS, 'USD');
   for (const sym of Object.keys(usd)) {

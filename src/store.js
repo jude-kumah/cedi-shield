@@ -5,6 +5,8 @@ const pool = new Pool({
   ssl: url && !url.includes('localhost') ? { rejectUnauthorized: false } : false,
 });
 
+pool.on('error', (e) => console.error('DB pool error:', e.message));
+
 exports.init = async () => {
   await pool.query(`CREATE TABLE IF NOT EXISTS subscribers (
     chat_id BIGINT PRIMARY KEY, created_at TIMESTAMPTZ DEFAULT now())`);

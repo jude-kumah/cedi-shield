@@ -1,11 +1,11 @@
 {
   "name": "cedi-shield",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Telegram bot that scores stablecoin safety and warns savers when a coin slips off its peg",
+  "main": "src/bot.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/bot.js"
+    "start": "node src/bot.js",
+    "backtest": "node scripts/backtest.js"
   },
   "keywords": [],
   "author": "",

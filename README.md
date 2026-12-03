@@ -86,6 +86,8 @@ src/cmc.js        CoinMarketCap API calls
 src/store.js      PostgreSQL storage (subscribers and last known level per coin)
 scripts/backtest.js   historical backtest
 docs/             sample API response, backtest output, screenshots
+public/index.html   live dashboard page
+scripts/check-scores.js prints current scores
 ```
 
 ## Deployment
